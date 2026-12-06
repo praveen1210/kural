@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+eval/results/
+eval/clips/*.wav
+eval/noise/*.wav
+*.log
+.engineer-token

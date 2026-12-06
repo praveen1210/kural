@@ -1,0 +1,12 @@
+# Files NOT uploaded to Cloud Build by `gcloud run deploy --source .`
+.git
+.gitignore
+.venv/
+.env
+**/__pycache__/
+**/.pytest_cache/
+eval/
+backend/tests/
+*.md
+deploy.ps1
+.engineer-token

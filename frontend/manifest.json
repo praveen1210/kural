@@ -1,0 +1,9 @@
+{
+  "name": "Kural குரல்",
+  "short_name": "Kural",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1B2A5C",
+  "lang": "ta"
+}

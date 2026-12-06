@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ta">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1B2A5C">
+  <title>Kural · குரல்</title>
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="stylesheet" href="/static/styles.css?v=19">
+</head>
+<body>
+  <div id="chrome">
+    <header class="bar sbar">
+      <p class="wordmark">Kural <span lang="ta">குரல்</span></p>
+      <div class="who">
+        <b id="site">Tower Site</b>
+        <label class="suppick"><span class="sr" data-i18n="supervisor">Supervisor</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+          <select id="supSel"><option>Murugan</option><option>Raja</option><option>Suresh</option></select>
+        </label>
+      </div>
+      <div class="spacer"></div>
+      <label class="langsel"><span class="sr" data-i18n="language">Language</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
+        <select id="langSel">
+          <option value="ta" lang="ta">தமிழ்</option>
+          <option value="en" lang="en">English</option>
+          <option value="hi" lang="hi">हिन्दी</option>
+          <option value="te" lang="te">తెలుగు</option>
+        </select>
+      </label>
+      <label class="voicepick"><span data-i18n="voice">Kural's voice</span>
+        <select id="voiceSel">
+          <optgroup label="Female"><option value="Kore">Kore (female)</option><option value="Aoede">Aoede (female)</option><option value="Leda">Leda (female)</option></optgroup>
+          <optgroup label="Male"><option value="Puck">Puck (male)</option><option value="Charon">Charon (male)</option><option value="Orus">Orus (male)</option></optgroup>
+        </select>
+      </label>
+      <div class="usagewrap">
+        <button class="usagebtn" id="usageBtn" type="button" aria-expanded="false" aria-controls="usagePop" title="Gemini token usage" lang="en">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <span class="ucount">0</span><span class="sr">tokens today. Show Gemini usage</span>
+        </button>
+        <div class="usagepop" id="usagePop" role="dialog" aria-label="Gemini usage" lang="en" hidden>
+          <h2>Gemini usage today</h2>
+          <p class="ubig"><b id="uTodayTok">0</b> tokens <span id="uTodayCost">₹0.00</span></p>
+          <p class="umeta" id="uTurns">0 answers today</p>
+          <p class="umeta" id="uLast">Last answer: none yet</p>
+          <div class="ucredit">
+            <div class="urow"><span>Spent so far</span><b id="uAll">₹0.00</b></div>
+            <div class="urow"><span>Credit left</span><b id="uLeft">₹9,244.13</b></div>
+            <div class="umeter"><i id="uBar"></i></div>
+            <p class="umeta" id="uPct">0% of the ₹9,244 credit used</p>
+          </div>
+          <p class="unote">Estimate from Gemini's token counts. Your Cloud billing page has the exact charge.</p>
+        </div>
+      </div>
+      <span class="conn" id="conn" role="status" lang="en">Not connected</span>
+    </header>
+    <form class="addsup" id="addSup" hidden>
+      <label for="newSup" data-i18n="newName">Supervisor's name</label>
+      <input id="newSup" maxlength="30" autocomplete="name" required>
+      <button class="btn" type="submit" data-i18n="add">Add</button>
+      <button class="btn ghost" type="button" id="addCancel" data-i18n="cancel">Cancel</button>
+    </form>
+    <div class="demo" id="demo" hidden lang="en">
+      <b>Demo mode.</b> Replies are scripted and always replay the sample update. Turn off KURAL_FAKE_LIVE to talk to Gemini.
+    </div>
+  </div>
+
+  <div class="shell">
+    <section class="talk" aria-label="Talk to Kural">
+      <div class="scroll" id="scroll">
+        <div class="intro" id="intro">
+          <h1 data-i18n="introH1">இன்றைய அப்டேட் சொல்லுங்க</h1>
+          <p data-i18n="introP"></p>
+          <div class="tries">
+            <h2 data-i18n="tryH">Try saying</h2>
+            <button class="try" data-say="say1">
+              <span data-i18n="say1"></span>
+              <small data-i18n="try1"></small>
+            </button>
+            <button class="try" data-say="say2">
+              <span data-i18n="say2"></span>
+              <small data-i18n="try2"></small>
+            </button>
+            <button class="try" data-say="say3">
+              <span data-i18n="say3"></span>
+              <small data-i18n="try3"></small>
+            </button>
+          </div>
+        </div>
+        <div class="feed" id="feed" aria-live="polite"></div>
+      </div>
+
+      <footer class="dock">
+        <button class="mic" id="mic" aria-pressed="false" aria-label="Start speaking">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" x2="12" y1="19" y2="22"/>
+          </svg>
+        </button>
+        <div class="state" id="state">Tap the mic and speak<small id="stateSub"></small></div>
+        <form class="type" id="typeForm">
+          <button type="button" class="cam" id="camBtn" data-i18n-label="photoBtn" aria-label="Send a photo">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          </button>
+          <input type="file" id="camFile" accept="image/*" capture="environment" hidden>
+          <label for="typed" class="sr">Type your update</label>
+          <input id="typed" data-i18n-ph="typePh" autocomplete="off">
+          <button class="btn" type="submit" data-i18n="send">Send</button>
+        </form>
+      </footer>
+    </section>
+
+    <aside class="log" aria-label="Today's site log">
+      <header>
+        <h2 data-i18n="logH">Today's site log</h2>
+        <div class="date" id="today"></div>
+        <div class="tally">
+          <div><b id="tMat">0</b><span data-i18n="tMat"></span></div>
+          <div><b id="tProg">0</b><span data-i18n="tProg"></span></div>
+          <div><b id="tInc">0</b><span data-i18n="tInc"></span></div>
+          <div><b id="tReq">0</b><span data-i18n="tReq"></span></div>
+        </div>
+      </header>
+      <ol class="entries" id="entries"></ol>
+      <p class="empty-log" id="emptyLog" data-i18n="emptyLog"></p>
+    </aside>
+  </div>
+
+  <div class="voice" id="voice" hidden role="dialog" aria-modal="true" aria-labelledby="vState">
+    <div class="voice-top">
+      <label class="voicepick"><span data-i18n="voiceShort">Voice</span>
+        <select id="voiceSel2">
+          <optgroup label="Female"><option value="Kore">Kore (female)</option><option value="Aoede">Aoede (female)</option><option value="Leda">Leda (female)</option></optgroup>
+          <optgroup label="Male"><option value="Puck">Puck (male)</option><option value="Charon">Charon (male)</option><option value="Orus">Orus (male)</option></optgroup>
+        </select>
+      </label>
+    <button class="voice-cam" id="vCam" type="button" data-i18n-label="photoBtn" aria-label="Send a photo">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+    </button>
+    <button class="voice-close" id="vClose" aria-label="Close voice mode and show the conversation">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2"
+           stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    </div>
+    <div class="voice-body">
+      <button class="orb" id="orb" data-state="listening" aria-describedby="vSub">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+             stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" x2="12" y1="19" y2="22"/>
+        </svg>
+      </button>
+      <p class="v-state" id="vState" role="status"></p>
+      <p class="v-sub" id="vSub"></p>
+      <div class="v-caption" aria-live="polite">
+        <p class="you" id="vYou"></p>
+        <p class="kural" id="vKural"></p>
+      </div>
+    </div>
+    <p class="v-hint" data-i18n="vHint"></p>
+  </div>
+
+  <script src="/static/i18n.js?v=19"></script>
+  <script src="/static/usage.js?v=19"></script>
+  <script src="/static/app.js?v=19"></script>
+</body>
+</html>

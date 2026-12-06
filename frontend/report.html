@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1B2A5C">
+  <title>Kural · End-of-day report</title>
+  <link rel="stylesheet" href="/static/styles.css?v=15">
+</head>
+<body class="eng rep">
+  <header class="bar">
+    <p class="wordmark">Kural <span lang="ta">குரல்</span></p>
+    <div class="who"><b id="site">Tower Site</b>End-of-day report</div>
+    <div class="spacer"></div>
+    <label class="repdate">Day <input type="date" id="day"></label>
+    <button class="btn" id="print" type="button">Print or save as PDF</button>
+  </header>
+
+  <main class="board">
+    <form class="gate" id="gate" hidden>
+      <h1>End-of-day report</h1>
+      <p>Enter the engineer token to see today's report.</p>
+      <label class="field">Engineer token <input id="token" type="password" autocomplete="off" required></label>
+      <button class="btn" type="submit">Show report</button>
+      <p class="err" id="gateErr" role="alert"></p>
+    </form>
+
+    <article id="rep" hidden>
+      <h1 class="reptitle" id="title">Site report</h1>
+      <p class="repmeta" id="meta"></p>
+      <section class="repsum">
+        <div><h2>Summary</h2><p id="sumEn"></p></div>
+        <div lang="ta"><h2>சுருக்கம்</h2><p id="sumTa"></p></div>
+      </section>
+      <p class="repnote" id="sumBy"></p>
+
+      <h2>Waiting for the engineer's decision</h2>
+      <div id="tPending"></div>
+      <h2>Safety incidents</h2>
+      <div id="tInc"></div>
+      <h2>Deliveries</h2>
+      <div id="tDel"></div>
+      <h2>Work progress</h2>
+      <div id="tProg"></div>
+      <h2>Resource requests</h2>
+      <div id="tReq"></div>
+      <h2>Messages between site and engineer</h2>
+      <div id="tMsg"></div>
+    </article>
+  </main>
+  <script src="/static/report.js?v=14"></script>
+</body>
+</html>

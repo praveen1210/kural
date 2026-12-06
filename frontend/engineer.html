@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1B2A5C">
+  <title>Kural · Site engineer</title>
+  <link rel="stylesheet" href="/static/styles.css?v=19">
+  <link rel="stylesheet" href="/static/engineer.css?v=19">
+</head>
+<body class="eng">
+  <header class="bar ebar">
+    <p class="wordmark">Kural <span lang="ta">குரல்</span></p>
+    <div class="who"><b id="site">Tower Site</b><span>Site engineer<span id="engName"></span></span></div>
+    <div class="spacer"></div>
+    <nav class="eacts" aria-label="Tools">
+      <button class="iconbtn" id="alertsOn" type="button" aria-pressed="false" title="Sound and pop-up alerts for serious incidents">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+        <span class="lbl" id="alertsLbl">Alerts off</span>
+      </button>
+      <a class="iconbtn" id="eodLink" href="/report" target="_blank" title="End-of-day report">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>
+        <span class="lbl">Report</span>
+      </a>
+      <a class="iconbtn" id="metricsLink" href="/metrics" target="_blank" title="Pilot metrics: latency under noise, accuracy, decision time">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+        <span class="lbl">Metrics</span>
+      </a>
+      <button class="iconbtn" id="speedBtn" type="button" title="Compare Gemini regions">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+        <span class="lbl">Speed</span>
+      </button>
+    </nav>
+    <div class="usagewrap">
+      <button class="usagebtn" id="usageBtn" type="button" aria-expanded="false" aria-controls="usagePop" title="Gemini token usage" lang="en">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="ucount">0</span><span class="sr">tokens today. Show Gemini usage</span>
+      </button>
+      <div class="usagepop" id="usagePop" role="dialog" aria-label="Gemini usage" lang="en" hidden>
+        <h2>Gemini usage today</h2>
+        <p class="ubig"><b id="uTodayTok">0</b> tokens <span id="uTodayCost">₹0.00</span></p>
+        <p class="umeta" id="uTurns">0 answers today</p>
+        <p class="umeta" id="uLast">Last answer: none yet</p>
+        <div class="ucredit">
+          <div class="urow"><span>Spent so far</span><b id="uAll">₹0.00</b></div>
+          <div class="urow"><span>Credit left</span><b id="uLeft">₹9,244.13</b></div>
+          <div class="umeter"><i id="uBar"></i></div>
+          <p class="umeta" id="uPct">0% of the ₹9,244 credit used</p>
+        </div>
+        <p class="unote">Estimate from Gemini's token counts. Your Cloud billing page has the exact charge.</p>
+      </div>
+    </div>
+    <span class="conn" id="conn" role="status">Signed out</span>
+  </header>
+
+  <main class="board ew">
+    <form class="gate" id="gate">
+      <h1>Approvals for today's site log</h1>
+      <p>Safety incidents and purchase-order mismatches wait here until you decide.</p>
+      <label class="field">Your name <input id="eng" value="Er. Lakshmi" autocomplete="name" required></label>
+      <label class="field">Engineer token <input id="token" type="password" autocomplete="off" required></label>
+      <button class="btn" type="submit">Open approvals</button>
+      <p class="err" id="gateErr" role="alert"></p>
+    </form>
+
+    <div id="board" hidden>
+      <div class="alertbox" id="alert" role="alert" hidden></div>
+      <div class="speed" id="speed" hidden></div>
+
+      <section class="ask" aria-label="Ask Kural">
+        <button class="askmic" id="askMic" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span id="askLabel">Ask Kural</span>
+        </button>
+        <div class="askbody">
+          <p class="askstate" id="askState">Try "What is pending?", "Open the electric shock incident", "Show only safety".</p>
+          <p class="askline" id="askYou" hidden></p>
+          <p class="askline kural" id="askKural" hidden></p>
+          <details class="askhist" id="askHistBox" hidden>
+            <summary>Earlier today (<span id="askHistCount">0</span>)</summary>
+            <ol id="askHistory"></ol>
+          </details>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="Today">
+        <div class="statgroup">
+          <button class="stat urgent" type="button" data-filter="all"><b id="sWait">0</b><span>waiting for you</span></button>
+          <div class="stat ok"><b id="sAppr">0</b><span>approved today</span></div>
+          <div class="stat"><b id="sRej">0</b><span>rejected today</span></div>
+        </div>
+        <div class="statgroup minor" aria-label="Reported today">
+          <button class="stat" type="button" data-filter="safety"><b id="sInc">0</b><span>incidents</span></button>
+          <button class="stat" type="button" data-filter="material"><b id="sMat">0</b><span>deliveries</span></button>
+          <button class="stat" type="button" data-filter="resource"><b id="sReq">0</b><span>requests</span></button>
+          <div class="stat"><b id="sProg">0</b><span>progress</span></div>
+        </div>
+      </section>
+
+      <div class="ewgrid">
+        <section class="ewqueue" aria-labelledby="qTitle">
+          <div class="ewhead">
+            <h1 id="qTitle">Needs your decision</h1>
+            <div class="filters" role="group" aria-label="Show">
+              <button type="button" data-filter="all" aria-pressed="true">All <span id="fAll">0</span></button>
+              <button type="button" data-filter="safety" aria-pressed="false">Safety <span id="fSafety">0</span></button>
+              <button type="button" data-filter="material" aria-pressed="false">Materials <span id="fMaterial">0</span></button>
+              <button type="button" data-filter="resource" aria-pressed="false">Resources <span id="fResource">0</span></button>
+            </div>
+          </div>
+          <div class="tklist" id="queue" aria-live="polite"></div>
+        </section>
+
+        <aside class="ewside">
+          <section id="msgSection" aria-labelledby="mTitle">
+            <h2 id="mTitle">Messages from site <span class="pill" id="msgCount" hidden></span></h2>
+            <div class="msglist" id="messages" aria-live="polite"></div>
+            <p class="empty" id="noMsg">No messages yet. Questions and site news from supervisors appear here.</p>
+          </section>
+          <details class="hist" id="histBox">
+            <summary><h2>Decided today <span class="pill muted" id="histCount">0</span></h2></summary>
+            <ol class="histlist" id="history"></ol>
+            <p class="empty" id="noHistory">No decisions yet.</p>
+          </details>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <script src="/static/usage.js?v=19"></script>
+  <script src="/static/engineer.js?v=19"></script>
+  <script src="/static/engineer-voice.js?v=19"></script>
+</body>
+</html>

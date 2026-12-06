@@ -1,0 +1,8 @@
+# Pinned to the versions the tests run against, so a rebuild can't pull in a breaking release.
+fastapi==0.165.0
+starlette==1.7.0
+uvicorn[standard]==0.54.0
+google-genai==2.34.0
+google-cloud-firestore>=2.16,<3
+pydantic==2.13.5
+python-dotenv==1.2.3

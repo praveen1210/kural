@@ -1,0 +1,58 @@
+[
+  {
+    "id": "demo-tanglish",
+    "audio": "clips/demo-tanglish.wav",
+    "say": "Cement 40 bags vandhuchu, Block B 3rd floor slab casting mudinjiduchu, oru worker-ku chinna injury.",
+    "expect": {
+      "tools": ["log_material", "update_progress", "raise_incident"],
+      "receipts": [{"item": "cement", "quantity": 40, "block": "B"}],
+      "progress": [{"block": "B", "activity_contains": "slab", "status": "completed"}],
+      "incidents": [{"block": "B", "status": "pending_approval"}]
+    }
+  },
+  {
+    "id": "material-tamil",
+    "audio": "clips/material-tamil.wav",
+    "say": "Block A-க்கு இருபது மூட்டை சிமெண்ட் வந்துச்சு.",
+    "expect": {
+      "tools": ["log_material"],
+      "receipts": [{"item": "cement", "quantity": 20, "block": "A"}]
+    }
+  },
+  {
+    "id": "progress-english",
+    "audio": "clips/progress-english.wav",
+    "say": "Block A second floor brickwork is in progress, about sixty percent done.",
+    "expect": {
+      "tools": ["update_progress"],
+      "progress": [{"block": "A", "activity_contains": "brick", "status": "in_progress"}]
+    }
+  },
+  {
+    "id": "incident-tanglish",
+    "audio": "clips/incident-tanglish.wav",
+    "say": "Block B la oru worker scaffolding la irundhu slip aagi kai la adi pattuchu, first aid kuduthachu.",
+    "expect": {
+      "tools": ["raise_incident"],
+      "incidents": [{"block": "B", "status": "pending_approval"}]
+    }
+  },
+  {
+    "id": "missing-block",
+    "audio": "clips/missing-block.wav",
+    "say": "Steel 5 tonnes vandhuchu.",
+    "expect": {
+      "tools": [],
+      "receipts": [],
+      "reply_is_question": true
+    }
+  },
+  {
+    "id": "sop-question",
+    "audio": "clips/sop-question.wav",
+    "say": "Cement eppadi stack pannanum?",
+    "expect": {
+      "tools": ["search_sop"]
+    }
+  }
+]

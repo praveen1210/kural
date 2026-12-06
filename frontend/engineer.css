@@ -1,0 +1,173 @@
+/* Engineer desk. One job: decide what came in from site, most urgent first.
+   Each item is a row with a coloured rule for its kind (red safety, amber materials, blue resources);
+   the only filled buttons are Approve and Reject. Kural's voice bar sits on top on desktop and is pinned to
+   the bottom of the screen on phones, where the engineer's thumb is. */
+
+.ew { max-width: 1240px; margin: 0 auto; padding: clamp(16px, 2.5vw, 28px) clamp(14px, 3vw, 32px) 120px; }
+
+/* ---------- header ---------- */
+.ebar { gap: 12px; }
+.ebar .who { display: grid; }
+.eacts { display: flex; gap: 6px; }
+.iconbtn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.28); background: transparent; color: #fff; font: inherit; font-size: .85rem;
+  text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.iconbtn:hover { background: rgba(255,255,255,.1); }
+.iconbtn[aria-pressed="true"] { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); }
+.iconbtn:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.iconbtn:disabled { opacity: .6; cursor: progress; }
+
+/* ---------- alerts + speed ---------- */
+.ew .alertbox { margin-bottom: 14px; }
+.ew .speed { margin: 0 0 16px; }
+.ew .speed .btn { margin-top: 8px; min-height: 36px; }
+
+/* ---------- Ask Kural ---------- */
+.ask {
+  display: flex; gap: 14px; align-items: center; background: var(--navy); color: #fff;
+  border-radius: var(--r-sm); padding: 12px 14px; margin-bottom: 18px;
+}
+.ask .askbody { min-width: 0; flex: 1; }
+.ask p { margin: 0; }
+.ask .askstate { font-size: .92rem; opacity: .9; }
+.ask .askline { margin-top: 4px; font-size: .92rem; opacity: .8; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ask .askline.kural { opacity: 1; font-size: 1rem; -webkit-line-clamp: 3; }
+
+/* ---------- stats ---------- */
+.stats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+.statgroup { display: flex; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+.stat {
+  display: flex; align-items: baseline; gap: 8px; padding: 10px 16px; border: 0; background: none; text-align: left;
+  font: inherit; color: var(--ink-2); font-size: .88rem; line-height: 1.15;
+}
+.stat + .stat { border-left: 1px solid var(--line); }
+.stat b { font-size: 1.7rem; color: var(--ink); font-variation-settings: "wdth" 78; font-variant-numeric: tabular-nums; }
+button.stat { cursor: pointer; }
+button.stat:hover { background: #F4F5F3; }
+.stat.urgent b { color: var(--red); }
+.stat.ok b { color: var(--green); }
+.statgroup.minor .stat b { font-size: 1.25rem; }
+
+/* ---------- layout ---------- */
+.ewgrid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); gap: 28px; align-items: start; }
+.ewhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 12px; }
+.ewhead h1 { margin: 0; font-size: 1.35rem; font-variation-settings: "wdth" 108; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.filters button {
+  min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper);
+  font: inherit; font-size: .88rem; color: var(--ink); cursor: pointer;
+}
+.filters button span { color: var(--ink-2); margin-left: 2px; font-variant-numeric: tabular-nums; }
+.filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.filters button[aria-pressed="true"] span { color: rgba(255,255,255,.75); }
+.ew .empty { margin: 0; padding: 18px; border: 1px dashed var(--line); border-radius: var(--r-sm); color: var(--ink-2); font-size: .95rem; }
+
+/* ---------- decision rows ---------- */
+.tklist { display: grid; gap: 10px; }
+.tk {
+  --rule: var(--navy-2);
+  background: var(--paper); border: 1px solid var(--line); border-left: 5px solid var(--rule);
+  border-radius: var(--r-sm); padding: 14px 16px; display: grid; gap: 8px; scroll-margin: 90px;
+}
+.tk-safety { --rule: var(--red); }
+.tk-material { --rule: #C99700; }
+.tk-resource { --rule: var(--navy-2); }
+.tk.sev-critical { background: var(--red-bg); }
+.tk.is-focused, .msg.is-focused { outline: 3px solid var(--amber); outline-offset: 2px; }
+.tk:focus { outline: none; }
+.tk-top, .msg-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.tk-kind { font-weight: 700; font-size: .95rem; }
+.tk-sev { font-size: .78rem; font-weight: 700; text-transform: capitalize; padding: 1px 8px; border-radius: 4px; background: var(--ink); color: #fff; }
+.sev-critical .tk-sev, .sev-major .tk-sev { background: var(--red); }
+.sev-minor .tk-sev { background: #6B7370; }
+.tk-kural { font-size: .78rem; font-weight: 600; padding: 1px 8px; border-radius: 4px; background: var(--amber); color: var(--amber-ink); }
+.tk-meta { margin-left: auto; color: var(--ink-2); font-size: .82rem; font-variant-numeric: tabular-nums; }
+.tk-text { margin: 0; font-size: 1.02rem; line-height: 1.45; }
+.tk-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.tk-acts .btn { min-height: 42px; }
+.btn.reject.solid { background: var(--red); color: #fff; border-color: var(--red); }
+.ew .rejectform { display: grid; gap: 8px; width: 100%; }
+.ew .thumb { margin: 0; max-width: 200px; }
+.ew .thumb.big { max-width: 100%; }
+
+/* ---------- side: messages + history ---------- */
+.ewside { display: grid; gap: 22px; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; padding-right: 2px; }
+.ewside h2 { margin: 0 0 10px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+.pill { font-size: .78rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--red); color: #fff; }
+.pill.muted { background: var(--concrete-2); color: var(--ink); }
+.msglist { display: grid; gap: 8px; }
+.msg { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 12px 14px; display: grid; gap: 6px; scroll-margin: 90px; }
+.msg.open { border-left: 5px solid var(--amber); }
+.msg-text { margin: 0; }
+.msg-reply { background: var(--green-bg); border-radius: 6px; padding: 8px 10px; font-size: .92rem; }
+.msg-reply p { margin: 0; }
+.msg-reply .ta { margin-top: 4px; color: var(--ink-2); }
+.ew .replyform { display: flex; gap: 8px; margin: 0; }
+.ew .replyform .draft { flex: 1; min-height: 40px; }
+.hist summary { list-style: none; cursor: pointer; }
+.hist summary::-webkit-details-marker { display: none; }
+.hist summary h2::after { content: "Show"; margin-left: auto; font-size: .82rem; font-weight: 500; color: var(--ink-2); }
+.hist[open] summary h2::after { content: "Hide"; }
+.histlist { list-style: none; margin: 0; padding: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-sm); }
+.histlist li { padding: 10px 14px; border-bottom: 1px solid #ECEEEC; }
+.histlist li:last-child { border-bottom: 0; }
+.h-top { display: flex; gap: 8px; align-items: center; }
+.h-st { font-weight: 700; font-size: .88rem; }
+.histlist .ok .h-st { color: var(--green); }
+.histlist .no .h-st { color: var(--red); }
+.h-text, .h-why { margin: 2px 0 0; font-size: .9rem; }
+.h-why { color: var(--ink-2); }
+
+/* ---------- tablet / phone ---------- */
+@media (max-width: 960px) {
+  .ewgrid { grid-template-columns: minmax(0, 1fr); }
+  .ewside { position: static; max-height: none; overflow: visible; }
+}
+@media (max-width: 640px) {
+  .ebar { flex-wrap: wrap; row-gap: 8px; padding-top: 10px; padding-bottom: 10px; }
+  .ebar .who { order: 4; flex: 1 1 60%; font-size: .82rem; }
+  .ebar .wordmark span { display: none; }
+  .eacts { order: 5; }
+  .iconbtn { padding: 0 10px; min-height: 36px; }
+  .iconbtn .lbl { display: none; }
+  .ew { padding-bottom: 150px; }
+  /* Ask Kural pinned to the bottom, under the thumb */
+  .ask { position: fixed; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 40; margin: 0;
+    box-shadow: 0 8px 24px rgba(10, 20, 45, .35); padding: 10px 12px; }
+  .ask .askmic { min-height: 52px; padding: 0 16px; }
+  .ask .askstate { font-size: .85rem; }
+  .ask .askline { -webkit-line-clamp: 1; }
+  .ask .askline.kural { -webkit-line-clamp: 2; font-size: .92rem; }
+  .stats { display: grid; gap: 8px; }
+  .statgroup { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .statgroup.minor { grid-template-columns: repeat(4, 1fr); }
+  .stat { padding: 8px 10px; flex-direction: column; gap: 0; font-size: .8rem; }
+  .stat + .stat { border-left: 1px solid var(--line); }
+  .stat b { font-size: 1.4rem; }
+  .statgroup.minor .stat b { font-size: 1.15rem; }
+  .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; }
+  .filters button { flex: none; }
+  .tk { padding: 12px 12px 12px 12px; }
+  .tk-meta { margin-left: 0; width: 100%; }
+  .tk-acts .btn { flex: 1; }
+  .ew .rejectform .tk-acts .btn { flex: 1 1 auto; }
+}
+
+/* one compact alert strip instead of a banner per incident */
+.alertrow .more { font-weight: 600; white-space: nowrap; }
+@media (max-width: 640px) {
+  .alertrow { padding: 10px 12px; gap: 8px 10px; font-size: .88rem; }
+  .alertrow b { order: -2; flex: 1 1 100%; }
+  .alertrow span { min-width: 0; flex: 1 1 100%; order: -1; }
+  .alertrow .btn { min-height: 36px; }
+}
+.alertrow .btn.ghost.more { background: transparent; color: #fff; border-color: rgba(255,255,255,.6); }
+.btn.small { min-height: 34px; font-size: .85rem; padding: 0 12px; justify-self: start; }
+.msg-done { margin: 0; font-size: .88rem; color: var(--ink-2); }
+.askhist { margin-top: 8px; font-size: .88rem; }
+.askhist summary { cursor: pointer; opacity: .8; }
+.askhist ol { list-style: none; margin: 6px 0 0; padding: 0; max-height: 220px; overflow: auto; display: grid; gap: 4px; }
+.askhist li { opacity: .9; }
+@media (max-width: 640px) { .askhist { display: none; } }

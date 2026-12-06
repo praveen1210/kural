@@ -1,0 +1,5 @@
+# Only for the Gemini Enterprise agent (app/agent.py, `adk web`).
+# Install in a separate venv: google-adk pins its own google-genai version.
+google-adk
+python-dotenv>=1.0
+google-cloud-firestore>=2.16

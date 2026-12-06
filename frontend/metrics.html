@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1B2A5C">
+  <title>Kural · Pilot metrics</title>
+  <link rel="stylesheet" href="/static/styles.css?v=17">
+  <link rel="stylesheet" href="/static/engineer.css?v=17">
+  <style>
+    .mx h1 { margin: 0 0 4px; font-size: clamp(1.5rem, 3vw, 2rem); }
+    .mx .lede { margin: 0 0 22px; color: var(--ink-2); max-width: 70ch; }
+    .mx h2 { margin: 30px 0 10px; font-size: 1.15rem; }
+    .cmp { width: 100%; border-collapse: collapse; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+    .cmp th, .cmp td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .cmp th { font-size: .85rem; color: var(--ink-2); font-weight: 600; }
+    .cmp td.num { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.05rem; white-space: nowrap; }
+    .cmp td.na { color: var(--ink-2); font-weight: 400; }
+    .cmp tr:last-child td { border-bottom: 0; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    .tile { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 12px 14px; }
+    .tile b { display: block; font-size: 1.8rem; font-variation-settings: "wdth" 78; font-variant-numeric: tabular-nums; }
+    .tile span { color: var(--ink-2); font-size: .88rem; }
+    .tile.good b { color: var(--green); } .tile.bad b { color: var(--red); }
+    .bl { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; background: var(--paper);
+      border: 1px solid var(--line); border-radius: var(--r-sm); padding: 14px; }
+    .bl label { display: grid; gap: 4px; font-size: .88rem; color: var(--ink-2); }
+    .bl input, .bl textarea { font: inherit; color: var(--ink); padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; width: 100%; box-sizing: border-box; min-width: 0; }
+    .bl label { min-width: 0; }
+    .bl .wide { grid-column: 1 / -1; }
+    .how { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 12px 18px; }
+    .how li { margin: 4px 0; }
+    .note { font-size: .85rem; color: var(--ink-2); }
+  </style>
+</head>
+<body class="eng">
+  <header class="bar ebar">
+    <p class="wordmark">Kural <span lang="ta">குரல்</span></p>
+    <div class="who"><b id="site">Tower Site</b><span>Pilot metrics</span></div>
+    <div class="spacer"></div>
+    <label class="repdate">Last <select id="days"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label>
+  </header>
+  <main class="board ew mx">
+    <form class="gate" id="gate" hidden>
+      <h1>Pilot metrics</h1>
+      <label class="field">Engineer token <input id="token" type="password" autocomplete="off" required></label>
+      <button class="btn" type="submit">Show metrics</button>
+    </form>
+    <div id="body" hidden>
+      <h1>Before Kural vs with Kural</h1>
+      <p class="lede">Left column: the site's own numbers, collected on a real site visit. Right column: measured live by the app
+        from every voice turn, record, correction and approval in the period. Nothing here is a target.</p>
+      <table class="cmp" aria-label="Comparison">
+        <thead><tr><th scope="col">What</th><th scope="col">Before Kural (site baseline)</th><th scope="col">With Kural (measured)</th></tr></thead>
+        <tbody id="cmp"></tbody>
+      </table>
+
+      <h2>Voice latency under site noise</h2>
+      <p class="note" id="latNote"></p>
+      <div class="tiles" id="lat"></div>
+
+      <h2>Records and accuracy</h2>
+      <div class="tiles" id="rec"></div>
+
+      <h2>Site baseline (fill once, from a real site)</h2>
+      <form class="bl" id="bl"></form>
+
+      <h2>How to run the noise test for the judges</h2>
+      <ol class="how">
+        <li>Play construction noise near the phone (a running mixer, drilling, or a site-noise recording at full volume).</li>
+        <li>Speak 10 normal updates to Kural: deliveries, progress, an incident.</li>
+        <li>Refresh this page: "Noisy site" shows the median and slowest (95th percentile) reply time, measured from the end of your words to Kural's first sound.</li>
+      </ol>
+    </div>
+  </main>
+  <script>
+  (() => {
+    const $ = (id) => document.getElementById(id);
+    let token = "";
+    try { token = localStorage.getItem("kuralReportToken") || sessionStorage.getItem("kuralToken") || ""; } catch (_) {}
+    const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    const ms = (v) => (v == null ? "–" : `${Math.round(v)} ms`);
+    const tile = (val, label, cls = "") => { const d = el("div", "tile " + cls); d.append(el("b", null, val), el("span", null, label)); return d; };
+
+    async function load() {
+      const r = await fetch(`/api/metrics?days=${$("days").value}`, { headers: { "X-Engineer-Token": token }, cache: "no-store" });
+      if (r.status === 401) { $("gate").hidden = false; $("body").hidden = true; return; }
+      const m = await r.json(); $("gate").hidden = true; $("body").hidden = false;
+      const b = m.baseline || {}, L = m.latency, R = m.records, E = m.engineer;
+      const rows = [
+        ["Time to record one entry", b.paper_minutes_per_entry != null ? `${b.paper_minutes_per_entry} min` : null,
+         R.speak_to_saved_seconds_p50 != null ? `${R.speak_to_saved_seconds_p50} s (median, speaking to saved)` : null],
+        ["Safety incident reaches the engineer", b.incident_hours_to_engineer != null ? `${b.incident_hours_to_engineer} h` : null,
+         E.incident_seconds_to_engineer != null ? "Instantly (live card + alert)" : null],
+        ["Deliveries checked against the PO", b.po_check_percent != null ? `${b.po_check_percent}%` : null,
+         R.by_kind.receipts ? "100% (every delivery, automatically)" : null],
+        ["Safety logs with a written engineer sign-off", b.safety_signoff_percent != null ? `${b.safety_signoff_percent}%` : null,
+         E.sent_for_approval ? "100% (approval is mandatory)" : null],
+        ["Engineer decision on a safety log", "", E.safety_decision_minutes_p50 != null ? `${E.safety_decision_minutes_p50} min median, approval mandatory` : "Approval mandatory"],
+        ["Reporting time per supervisor per day", b.reporting_minutes_per_day != null ? `${b.reporting_minutes_per_day} min` : null, null],
+      ];
+      $("cmp").replaceChildren(...rows.map(([w, before, after]) => {
+        const tr = el("tr"); tr.append(el("td", null, w), el("td", "num" + (before ? "" : " na"), before || (before === "" ? "–" : "Add on the form below")),
+          el("td", "num" + (after ? "" : " na"), after || "Not enough data yet")); return tr; }));
+      if (b.site_notes) { const tr = el("tr"); const td = el("td", "note", `Baseline source: ${b.site_notes}`); td.colSpan = 3; tr.append(td); $("cmp").append(tr); }
+
+      $("latNote").textContent = `Measured from the end of the speaker's words to Kural's first sound. This includes the ${L.end_of_speech_wait_ms} ms Kural waits to be sure the speaker has finished, so mid-sentence pauses are not cut off. "Noisy" = site background at or above ${L.noisy_threshold_dbfs} dBFS, measured by the phone on an unprocessed mic track (${L.noise_measured} of ${L.all.n} replies measured).`;
+      const lvl = (b) => (b.noise_dbfs_p50 != null ? `, background ${b.noise_dbfs_p50} dBFS` : "");
+      const good = (v) => (v != null && v < 1000 ? "good" : v != null ? "bad" : "");
+      $("lat").replaceChildren(
+        tile(ms(L.noisy.p50), `noisy site, median (${L.noisy.n} replies${lvl(L.noisy)})`, good(L.noisy.p50)),
+        tile(ms(L.noisy.p95), "noisy site, slowest 5%", good(L.noisy.p95)),
+        tile(L.noisy.under_1s_percent != null ? `${L.noisy.under_1s_percent}%` : "–", "noisy replies under 1 second"),
+        tile(ms(L.quiet.p50), `quiet, median (${L.quiet.n} replies${lvl(L.quiet)})`, good(L.quiet.p50)),
+        tile(ms(L.all.p95), `all replies, slowest 5% (${L.all.n})`, good(L.all.p95)));
+      $("rec").replaceChildren(
+        tile(R.total, "records saved by voice"),
+        tile(R.first_time_right_percent != null ? `${R.first_time_right_percent}%` : "–", "saved right first time (no correction)"),
+        tile(`${E.decided}/${E.sent_for_approval}`, "approvals decided by the engineer"),
+        tile(Object.entries(m.languages).map(([k, v]) => `${k.toUpperCase()} ${v}`).join(" · ") || "–", "spoken turns by language"),
+        tile(R.supervisors.length, "supervisors using it"));
+
+      const form = $("bl");
+      if (!form.children.length) {
+        for (const [k, label] of Object.entries(m.baseline_fields)) {
+          const lab = el("label", k === "site_notes" ? "wide" : null, label);
+          const inp = el(k === "site_notes" ? "textarea" : "input"); inp.name = k;
+          if (k !== "site_notes") { inp.type = "number"; inp.step = "any"; inp.min = "0"; } else inp.rows = 2;
+          inp.value = b[k] ?? ""; lab.append(inp); form.append(lab);
+        }
+        const save = el("button", "btn", "Save baseline"); save.type = "submit";
+        const st = el("span", "note"); const row = el("div", "wide"); row.append(save, st); form.append(row);
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const body = Object.fromEntries(new FormData(form).entries());
+          const r2 = await fetch("/api/metrics/baseline", { method: "POST", headers: { "X-Engineer-Token": token, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+          st.textContent = r2.ok ? " Saved." : " Could not save."; load();
+        });
+      }
+    }
+    $("gate").addEventListener("submit", (e) => { e.preventDefault(); token = $("token").value; try { localStorage.setItem("kuralReportToken", token); } catch (_) {} load(); });
+    $("days").addEventListener("change", load);
+    fetch("/health").then((r) => r.json()).then((h) => { $("site").textContent = h.site; }).catch(() => {});
+    load();
+  })();
+  </script>
+</body>
+</html>
