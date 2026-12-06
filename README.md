@@ -1,129 +1,112 @@
 # Kural குரல்
 
-A voice agent for construction site supervisors, in Tamil, English, Hindi and Telugu. One spoken update
-becomes verified records: material receipts checked against the PO, progress with pending work, safety
-incidents and resource requests, with mandatory site-engineer approval for safety logs.
+**Your site's voice.** A voice agent for construction site supervisors. A supervisor talks in Tamil, Hindi,
+Telugu or English, even over site noise, and Kural turns it into checked site records: deliveries matched
+against the PO, work progress with pending work, safety incidents and resource requests. The site engineer
+stays in control: only the engineer can approve or reject.
 
-What it does:
+Team **Tamizhan Techies**, Build with Google Gemini Hackathon 2026
+(problem statement: Voice-Driven Agentic Workflow Automation).
 
-- **Supervisor app (`/`)**: talk or type; Kural asks for missing details (PO number, supplier, pending work)
-  before saving, corrects mistakes ("actually 65, not 50"), reads challan and hazard photos with Gemini,
-  answers "what happened to my request?", and stops on "stop / நிறுத்து / bas / aapu".
-- **Engineer desk (`/engineer`)**: decisions sorted by urgency with a critical-incident alert; Approve and
-  Reject are the engineer's taps only (a rejection needs a reason, translated into the supervisor's
-  language). "Ask Kural" reads items, opens them on screen, drafts a rejection reason and replies to
-  supervisors, but can never approve or reject.
-- **End-of-day report (`/report`)** in English and Tamil, and **pilot metrics (`/metrics`)**: latency under
-  site noise, first-time-right records and decision times next to the site's own "before Kural" baseline.
-- **Noise handling**: a noise gate on the phone sends true silence after speech, so Gemini detects the end of
-  a sentence at once even under drilling or mixer noise.
-- **Models**: `gemini-3.8-live` for voice (falls back to `gemini-live-2.5-flash-native-audio`), `gemini-3.8-flash`
-  for translation, photos and the report (falls back through newer models and the global region).
+| | |
+|---|---|
+| Demo video (2 min) | https://youtu.be/HSDbb4xHaW0 |
+| Live prototype, supervisor app | https://kural-2cnpfcyjla-el.a.run.app |
+| Engineer dashboard | https://kural-2cnpfcyjla-el.a.run.app/engineer (demo token in the submission) |
+| End-of-day report, metrics | `/report`, `/metrics` on the same site |
 
-Team **Tamizhan Techies** · Build with Google Gemini Hackathon 2026
+## What it does
+
+- **Supervisor app (`/`)**: talk or type. Kural asks for anything missing (PO number or supplier, pending
+  work) before saving, checks the delivered quantity against the PO, reads delivery challans from a photo,
+  corrects mistakes ("actually 65, not 50"), answers "any message from the engineer?", and stops on
+  "stop / நிறுத்து / bas / aapu".
+- **Engineer dashboard (`/engineer`)**: items sorted by urgency, with an instant alert for critical
+  incidents. "Ask Kural" (English) lists pending items, opens one on screen, drafts a rejection reason and
+  replies to supervisors, but **can never approve or reject**. A rejection needs a reason, and the
+  supervisor hears it in their own language.
+- **End-of-day report (`/report`)** in English and Tamil, written by Gemini from the day's records.
+- **Pilot metrics (`/metrics`)**: voice latency under site noise, first-time-right records and decision
+  times, next to the site's own "before Kural" baseline.
+
+## Answering the judges' feedback
+
+| Feedback | What Kural does |
+|---|---|
+| Keep site-engineer approval mandatory for safety logs | Every safety incident is saved as `pending_approval`. The voice agents have no approve or reject tool; only the engineer's dashboard can decide, and every decision is audited. Tested in `backend/tests`. |
+| Prove sub-second latency under heavy construction noise | Each reply is timed from the end of speech to Kural's first sound and stored with the site's noise level, measured on a separate unprocessed mic track (the browser's noise suppression hides noise from the speech track). First result: **524 ms median under loud noise (−21 dBFS), 75% of replies under 1 second** (small sample; the site pilot will add more). |
+| Ground impact metrics in real site-pilot baselines | `/metrics` compares the site's current way (minutes per entry, hours for an incident to reach the engineer, PO checks, sign-offs) with what Kural measures. The baseline is being collected at a real site. |
+
+## How it's built
 
 ```
-Supervisor phone ──WebSocket──► Cloud Run (FastAPI) ──► Gemini Live API (native audio, Vertex AI)
-   (PWA, mic)       PCM audio        │  function calls ▲
-                                     ▼                 │
-                               Tools (tools.py) ──► Firestore
-                                     │
-Site engineer ◄── /engineer approvals page      Gemini Enterprise ◄── ADK agent (agent.py)
+Supervisor phone ──WebSocket──► Cloud Run: FastAPI ──► Gemini 3.8 Live (Vertex AI, native audio)
+  browser, mic + camera   PCM      │ function calls ▲
+                                   ▼                │
+                             Tools (tools.py) ──► Firestore
+                                   │
+Site engineer ◄── /engineer dashboard + read-only voice agent
+                  Gemini 3.8 Flash: translation, challan photos, end-of-day report
 ```
+
+- **Voice**: `gemini-3.8-live` with function calling (falls back to `gemini-live-2.5-flash-native-audio`).
+- **Text and images**: `gemini-3.8-flash` for translating engineer replies, reading challans and the report.
+- **Noise**: a noise gate on the phone sends true silence after speech, so Gemini detects the end of a
+  sentence quickly under drilling or mixer noise.
 
 ## Project layout
 
 | Path | What it is |
 |---|---|
-| `backend/app/main.py` | FastAPI server: voice WebSocket, approvals API, serves the frontend |
-| `backend/app/live_bridge.py` | Browser ⇄ Gemini Live API bridge, runs tool calls, measures latency |
+| `backend/app/main.py` | FastAPI server: voice WebSockets, approvals, messages, photos, report, metrics |
+| `backend/app/live_bridge.py` | Browser ⇄ Gemini Live bridge; runs tool calls; measures latency and noise |
 | `backend/app/tools.py` | The only code that writes records. Safety incidents are always `pending_approval` |
-| `backend/app/prompts.py` | Kural's voice instructions (Tamil / Tanglish behaviour) |
-| `backend/app/store.py` | In-memory store (local, eval) or Firestore (Cloud Run) |
-| `backend/app/agent.py` | ADK agent for engineers and PMs, to register in Gemini Enterprise |
-| `backend/app/fake_live.py` | Scripted stand-in for Gemini Live, to rehearse with no credits |
-| `frontend/` | Supervisor app (`/`), engineer desk (`/engineer`), report (`/report`), metrics (`/metrics`) |
-| `eval/` | Eval harness: clips + site noise → intent, action accuracy, latency |
-| `backend/app/metrics.py` | Pilot metrics: latency under noise, accuracy, decision times, site baseline |
-| `backend/app/translate.py`, `genai_text.py` | Engineer → supervisor translation; one resilient path to Gemini text models |
-| `backend/tests/` | 67 tests, including "voice can never approve a safety incident" |
+| `backend/app/prompts.py` | Kural's instructions for supervisors (4 languages) and for the engineer |
+| `backend/app/translate.py`, `genai_text.py` | Translation and a resilient path to Gemini text models |
+| `backend/app/photos.py`, `eod.py`, `metrics.py` | Challan photos, end-of-day report, pilot metrics |
+| `backend/app/store.py` | Firestore on Cloud Run, in-memory for local runs and tests |
+| `backend/app/fake_live.py` | Scripted stand-in for Gemini Live, to run the UI with no credentials |
+| `backend/app/agent.py`, `backend/kural_agent/` | Optional ADK agent for Gemini Enterprise (not part of the demo) |
+| `frontend/` | Supervisor app, engineer dashboard, report and metrics pages |
+| `backend/tests/` | 67 tests, including "the voice agent can never approve a safety incident" |
 
-## 1. Run locally with no credits (fake mode)
+## Run locally
 
-PowerShell, from `P:\Development\Kural`:
+PowerShell, from the project folder:
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r backend\requirements-dev.txt
-copy .env.example .env          # then edit: KURAL_FAKE_LIVE=1, ENGINEER_TOKEN=<anything>
+copy .env.example .env          # set KURAL_FAKE_LIVE=1 to run without Google Cloud
 
 cd backend
-python -m pytest -q             # should print: 16 passed
+python -m pytest -q             # 67 passed
 python -m uvicorn app.main:app --port 8080 --reload
 ```
 
 Open http://localhost:8080 (supervisor) and http://localhost:8080/engineer (engineer).
-In fake mode, speak or type anything: Kural replays the demo sentence, saves three records and
-puts two items in the engineer's queue.
+For real Gemini Live, set `GOOGLE_CLOUD_PROJECT` and `KURAL_FAKE_LIVE=0` in `.env` after
+`gcloud auth application-default login`.
 
-## 2. Run with real Gemini Live
-
-1. Redeem the hackathon credit and set a **budget alert at about $80** in Billing.
-2. Enable the APIs and sign in:
-
-```powershell
-gcloud auth login
-gcloud auth application-default login
-gcloud config set project <PROJECT_ID>
-gcloud services enable aiplatform.googleapis.com run.googleapis.com firestore.googleapis.com cloudbuild.googleapis.com
-```
-
-3. In `.env`: `GOOGLE_CLOUD_PROJECT=<PROJECT_ID>`, `KURAL_FAKE_LIVE=0`. Restart uvicorn.
-4. The browser needs microphone access: `localhost` works over http; a phone needs the https Cloud Run URL.
-
-**Model note:** `gemini-live-2.5-flash-native-audio` is GA, but Google lists its discontinuation for
-13 Dec 2026, before the 18–19 Dec finale. Check the Vertex AI model list and update `GEMINI_LIVE_MODEL`.
-
-## 3. Deploy to Cloud Run
-
-One command, from `P:\Development\Kural` (safe to re-run; re-running ships a new version):
+## Deploy to Cloud Run
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\deploy.ps1
 ```
 
-It enables the APIs, creates the Firestore database (Mumbai), grants the service account the roles it
-needs (Vertex AI, Firestore, Cloud Build), copies your Gemini/voice settings from `.env`, and deploys with
-`--max-instances 1` (live approval notices always arrive; spending stays inside the credit). It prints the
-public https URL and the engineer token. A short local token (`demo123`) is replaced by a random one.
-
-Latency tip: the Live model runs in US/EU regions, so audio crosses from India once either way.
-Measure with the eval harness before choosing; if it is too slow, try `$REGION = "us-central1"` in the script.
-
-## 4. Gemini Enterprise (the second front door)
-
-`backend/kural_agent` wraps `app/agent.py` for ADK. Install it in a **separate venv**
-(`pip install -r backend\requirements-agent.txt`), because google-adk pins its own google-genai
-version. Then test it locally with `adk web` from `backend/`.
-Then deploy it to Vertex AI Agent Engine and register it in your Gemini Enterprise app, so engineers
-can ask "show pending approvals" or "cement stock across blocks" in chat. Follow Google's current
-guide for registering an ADK agent hosted on Agent Engine; the steps change often.
-
-## 5. Eval harness
-
-See `eval/README.md`. Record the clips and real site noise, then run with `--noise --ptt` to get
-the sub-second-under-noise numbers the judges asked for.
+It enables the APIs, creates the Firestore database (Mumbai), grants the service account the roles it needs,
+copies the settings from `.env`, and deploys with `--max-instances 1`. It prints the URL and the engineer token.
 
 ## Safety rules enforced in code
 
-- `raise_incident` always creates `pending_approval`; the voice model has no approval tool.
-- Only `/api/approvals/{id}/decision` with the engineer token can approve, and every decision is audited.
-- Unknown severity is treated as `major`; `critical` returns an instruction to call 108 first.
-- All data is synthetic. No real company data.
+- `raise_incident` always creates `pending_approval`; the voice agents have no approval tool.
+- Only `/api/approvals/{id}/decision` with the engineer token can approve or reject, and a rejection needs a reason.
+- Unknown severity is treated as `major`; `critical` tells the supervisor to call 108 first.
+- All data in the demo is synthetic.
 
-## Before the demo: known gaps
+## Known gaps
 
-- The engineer token is demo-grade auth. A real pilot needs Google sign-in or IAP.
-- `search_sop` is keyword search over 4 sample SOPs; swap in a Gemini Enterprise / Vertex AI Search data store.
-- Google Chat approval cards are not wired yet; the `/engineer` page covers approvals for the demo.
+- The engineer token is demo-grade auth; a real pilot needs Google sign-in or IAP.
+- `search_sop` is keyword search over a few sample SOPs.
+- POs are demo data; a pilot would import them from the site's ERP.

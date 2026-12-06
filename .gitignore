@@ -7,3 +7,7 @@ eval/clips/*.wav
 eval/noise/*.wav
 *.log
 .engineer-token
+
+# local working files, not part of the published repo
+eval/
+DEMO_SCRIPT.md
