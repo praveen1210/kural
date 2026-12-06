@@ -161,7 +161,7 @@
       audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     });
     micCtx = new AudioContext();
-    await micCtx.audioWorklet.addModule("/static/mic-worklet.js?v=19");
+    await micCtx.audioWorklet.addModule("/static/mic-worklet.js?v=20");
     micNode = new AudioWorkletNode(micCtx, "mic-processor");
     let frames = 0;
     micNode.port.onmessage = ({ data }) => {
@@ -293,7 +293,16 @@
       addTurn("system", T("noServer"), true);
     }
   }
-  $("typeForm").addEventListener("submit", (e) => { e.preventDefault(); sendText($("typed").value.trim()); $("typed").value = ""; });
+  // the typed box grows with the text (up to about 5 lines, then scrolls) so the whole update stays visible
+  const typed = $("typed");
+  const fitTyped = () => { typed.style.height = "auto"; typed.style.height = Math.min(typed.scrollHeight + 2, 150) + "px"; };
+  typed.addEventListener("input", fitTyped);
+  typed.addEventListener("keydown", (e) => {   // Enter sends, Shift+Enter starts a new line
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("typeForm").requestSubmit(); }
+  });
+  $("typeForm").addEventListener("submit", (e) => {
+    e.preventDefault(); sendText(typed.value.trim()); typed.value = ""; fitTyped();
+  });
   document.querySelectorAll(".try").forEach((b) => b.addEventListener("click", () => sendText(b.dataset.text)));   // text follows the language
   window.addEventListener("pagehide", () => { wantOpen = false; if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: "stop" })); });
 

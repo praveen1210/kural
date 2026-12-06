@@ -155,10 +155,18 @@ button, input { font: inherit; color: inherit; }
 .mic svg { width: 36px; height: 36px; }
 .state { font-weight: 600; font-size: 1.05rem; }
 .state small { display: block; font-weight: 400; color: var(--ink-2); font-size: .85rem; }
-.type { display: flex; gap: 8px; }
-.type input {
-  flex: 1; min-width: 0; min-height: 46px; padding: 8px 14px; border-radius: var(--r-sm);
-  border: 1px solid var(--line); background: var(--paper);
+.type { display: flex; gap: 8px; align-items: flex-end; }
+.type textarea {
+  flex: 1; min-width: 0; min-height: 46px; max-height: 150px; padding: 11px 14px; border-radius: var(--r-sm);
+  border: 1px solid var(--line); background: var(--paper); font: inherit; line-height: 1.4;
+  resize: none; overflow-y: auto; overflow-wrap: anywhere;
+}
+/* phones: the typing row gets the full width under the mic, so the text is never squeezed out of sight */
+@media (max-width: 820px) {
+  .mic { grid-row: auto; }
+  .type { grid-column: 1 / -1; flex-wrap: wrap; }
+  .type textarea { flex: 1 1 100%; order: -1; }
+  .type .btn { flex: 1; }
 }
 .btn {
   min-height: 46px; padding: 0 18px; border: 0; border-radius: var(--r-sm); cursor: pointer;

@@ -150,7 +150,11 @@
         card.append(rep);
       } else {
         const form = el("form", "replyform");
-        const box = draftBox("msg-" + m.id, "input", "Reply; Kural tells the supervisor");
+        const box = draftBox("msg-" + m.id, "textarea", "Reply; Kural tells the supervisor");
+        box.rows = 1;
+        box.addEventListener("keydown", (e) => {   // Enter sends, Shift+Enter starts a new line
+          if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+        });
         box.setAttribute("aria-label", `Reply to ${from}`);
         const go = el("button", "btn", "Send"); go.type = "submit";
         form.addEventListener("submit", (e) => { e.preventDefault(); reply(m.id, box.value.trim(), go); });
@@ -196,6 +200,11 @@
   function draftBox(key, tag, placeholder) {
     const box = el(tag, "draft");
     box.dataset.draft = key; box.placeholder = placeholder; box.value = drafts[key] || "";
+    if (tag === "textarea") {   // grows with the text so nothing is hidden while typing
+      const fit = () => { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight + 2, 200) + "px"; };
+      box.addEventListener("input", fit);
+      requestAnimationFrame(fit);
+    }
     box.addEventListener("input", () => { drafts[key] = box.value; });
     return box;
   }
